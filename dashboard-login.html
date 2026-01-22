@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Aduan - SMP Negeri 5 Kuta Selatan</title>
+<style>
+/* ===== Reset & font ===== */
+body, html { margin:0; padding:0; font-family: 'Arial', sans-serif; background:#f4f6f9; }
+
+/* ===== Header ===== */
+header { 
+  background: linear-gradient(90deg, #0d47a1, #1976d2); 
+  color:white; 
+  display:flex; 
+  align-items:center; 
+  padding:15px 30px; 
+  justify-content: space-between;
+}
+header img { height:60px; margin-right:15px; }
+header .title { font-size:22px; font-weight:bold; }
+header .subtitle { font-size:14px; color:#ffd700; }
+
+/* ===== Container ===== */
+.container { padding:20px; }
+
+/* ===== Card ===== */
+.card { background:white; padding:20px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-bottom:20px; }
+
+/* ===== Buttons ===== */
+button { padding:10px 20px; background:#0d47a1; color:white; border:none; border-radius:6px; cursor:pointer; margin-bottom:15px; }
+button:hover { background:#1976d2; }
+
+/* ===== Table ===== */
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th { background:#ffd700; color:#0d47a1; padding:12px; text-align:left; }
+td { padding:10px; border-bottom:1px solid #ddd; }
+tr:hover { background:#f1f1f1; }
+
+/* ===== Footer ===== */
+footer { text-align:center; font-size:12px; color:#555; padding:15px; background:#fff; border-top:1px solid #ddd; margin-top:20px; }
+
+/* ===== Jam Digital ===== */
+#jam { font-weight:bold; font-size:16px; color:#ffd700; min-width:100px; text-align:right; }
+
+/* ===== Responsive ===== */
+@media(max-width:768px){
+  header { flex-direction: column; align-items:flex-start; }
+  header img { margin-bottom:10px; }
+  #jam { align-self:flex-end; margin-top:5px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center;">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Logo_smp_negeri_5_kuta_selatan.png/120px-Logo_smp_negeri_5_kuta_selatan.png" alt="Logo SMP 5 Kuta Selatan">
+    <div>
+      <div class="title">SMP Negeri 5 Kuta Selatan</div>
+      <div class="subtitle">Sistem Informasi Pengaduan Sekolah</div>
+    </div>
+  </div>
+  <div id="jam"></div>
+</header>
+
+<div class="container">
+  <button onclick="logout()">Logout</button>
+
+  <div class="card">
+    <h3>Data Aduan</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>Kelas</th>
+          <th>Jenis Aduan</th>
+          <th>Isi Aduan</th>
+          <th>Waktu</th>
+        </tr>
+      </thead>
+      <tbody id="tabelAduan"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 SMP Negeri 5 Kuta Selatan</div>
+  <div>Program dibuat oleh: TEM IT FISOKA | Bekerja sama dengan AA Computer</div>
+</footer>
+
+<script>
+// ===== Session Role =====
+let role = sessionStorage.getItem("role");
+if(!role){
+  alert("Silakan login terlebih dahulu!");
+  window.location.href = "login.html";
+}
+
+// ===== Ambil data dari Google Apps Script =====
+fetch("https://script.google.com/macros/s/AKfycbxEMzOr7d63VJ8IsBFLEOUBIqSNvWp7M_xZqPLZVh9K5mUowTAPtD0tPtqwoEUX1KD1/exec") // ganti dengan URL Web App
+  .then(res => res.json())
+  .then(data => filterData(data));
+
+// ===== Filter data sesuai role =====
+function filterData(semuaData){
+  let filtered = [];
+  if(role === "kepsek" || role === "admin"){
+    filtered = semuaData;
+  } else if(role === "guru"){
+    filtered = semuaData.filter(d =>
+      d.jenis === "Siswa" || d.jenis === "Bullying" || d.jenis === "Lainnya"
+    );
+  } else if(role === "sarpras"){
+    filtered = semuaData.filter(d => d.jenis === "Sarpras");
+  }
+
+  let rows = "";
+  filtered.forEach((d,i)=>{
+    rows += `
+      <tr>
+        <td>${i+1}</td>
+        <td>${d.nama}</td>
+        <td>${d.kelas}</td>
+        <td>${d.jenis}</td>
+        <td>${d.isi}</td>
+        <td>${d.waktu}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("tabelAduan").innerHTML = rows;
+}
+
+// ===== Logout =====
+function logout(){
+  sessionStorage.removeItem("role");
+  window.location.href = "login.html";
+}
+
+// ===== Jam Digital WITA =====
+function updateJamWITA() {
+    const now = new Date();
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const wita = new Date(utc + (8 * 3600000));
+
+    let h = wita.getHours();
+    let m = wita.getMinutes();
+    let s = wita.getSeconds();
+
+    h = h < 10 ? '0'+h : h;
+    m = m < 10 ? '0'+m : m;
+    s = s < 10 ? '0'+s : s;
+
+    document.getElementById("jam").textContent = h + ':' + m + ':' + s;
+}
+
+setInterval(updateJamWITA, 1000);
+updateJamWITA();
+</script>
+
+</body>
+</html>
