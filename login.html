@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login Dashboard Aduan</title>
+<style>
+body { font-family: Arial; background:#f4f6f9; display:flex; justify-content:center; align-items:center; height:100vh; }
+.card { background:white; padding:30px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); width:300px; text-align:center; }
+select, input { width:90%; padding:10px; margin:10px 0; border-radius:4px; border:1px solid #ccc; }
+button { padding:10px 20px; background:#0d47a1; color:white; border:none; cursor:pointer; border-radius:4px; }
+button:hover { background:#09408c; }
+p { margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Login Dashboard Aduan</h2>
+
+  <select id="user">
+    <option value="">-- Pilih Role --</option>
+    <option value="kepsek">Kepala Sekolah</option>
+    <option value="guru">Guru</option>
+    <option value="admin">Admin</option>
+    <option value="sarpras">Sarpras</option>
+  </select><br>
+
+  <input type="password" id="pass" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+  <p id="msg" style="color:red"></p>
+</div>
+
+<script>
+function login() {
+  var user = document.getElementById("user").value;
+  var pass = document.getElementById("pass").value.trim();
+  var role = "";
+
+  if(user === "kepsek" && pass === "KepsekFisoka") role = "kepsek";
+  else if(user === "guru" && pass === "GuruFisoka") role = "guru";
+  else if(user === "admin" && pass === "sangatrahasia") role = "admin";
+  else if(user === "sarpras" && pass === "sarprasfisoka") role = "sarpras";
+  else {
+    document.getElementById("msg").innerText = "Password salah!";
+    return;
+  }
+
+  // simpan role ke sessionStorage
+  sessionStorage.setItem("role", role);
+
+  // redirect ke dashboard
+  window.location.href = "dashboard-login.html";
+}
+</script>
+
+</body>
+</html>
