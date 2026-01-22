@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Form Pengaduan - SMP Negeri 5 Kuta Selatan</title>
+<style>
+/* ===== Reset & font ===== */
+body, html { 
+    margin:0; 
+    padding:0; 
+    font-family: 'Arial', sans-serif; 
+    background-image: url('https://drive.google.com/uc?export=view&id=1OYZkrCrYmEjeoFC8j4pHi2T2-Ba1CoNO');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+/* ===== Header ===== */
+header { 
+  background: rgba(13, 71, 161, 0.85); 
+  color:white; 
+  display:flex; 
+  align-items:center; 
+  justify-content: space-between;
+  padding:15px 30px; 
+}
+header img { height:60px; margin-right:15px; }
+header .title { font-size:22px; font-weight:bold; }
+header .subtitle { font-size:14px; color:#ffd700; }
+
+/* ===== Container ===== */
+.container { padding:20px; display:flex; justify-content:center; }
+
+/* ===== Card ===== */
+.card { 
+    background: rgba(255,255,255,0.95); 
+    padding:30px; 
+    border-radius:10px; 
+    box-shadow:0 4px 12px rgba(0,0,0,0.15); 
+    width:400px; 
+}
+
+/* ===== Form ===== */
+input, select, textarea { width:100%; padding:12px; margin:10px 0; border-radius:6px; border:1px solid #ccc; }
+textarea { resize: vertical; min-height:100px; }
+
+button { width:100%; padding:12px; background:#0d47a1; color:white; border:none; border-radius:6px; cursor:pointer; margin-top:10px; font-size:16px; }
+button:hover { background:#1976d2; }
+
+h2 { text-align:center; color:#0d47a1; }
+p { text-align:center; color:#555; }
+
+/* ===== Footer ===== */
+footer { text-align:center; font-size:12px; color:#555; padding:15px; background: rgba(255,255,255,0.9); border-top:1px solid #ddd; margin-top:20px; }
+
+/* ===== Jam Digital ===== */
+#jam { font-weight:bold; font-size:16px; color:#ffd700; min-width:100px; text-align:right; }
+
+/* ===== Responsive ===== */
+@media(max-width:480px){
+  .card { width:90%; padding:20px; }
+  header { flex-direction: column; align-items:flex-start; }
+  header img { margin-bottom:10px; }
+  #jam { align-self:flex-end; margin-top:5px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center;">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Logo_smp_negeri_5_kuta_selatan.png/120px-Logo_smp_negeri_5_kuta_selatan.png" alt="Logo SMP 5 Kuta Selatan">
+    <div>
+      <div class="title">SMP Negeri 5 Kuta Selatan</div>
+      <div class="subtitle">Form Pengaduan Siswa</div>
+    </div>
+  </div>
+  <div id="jam"></div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Form Pengaduan</h2>
+    <form id="formAduan">
+      <input type="text" name="nama" placeholder="Nama Pengadu" required>
+      <input type="text" name="kelas" placeholder="Kelas (contoh: VII A)" required>
+      
+      <select name="jenis" required>
+        <option value="">-- Pilih Jenis Aduan --</option>
+        <option value="Bullying">Bullying</option>
+        <option value="Siswa">Siswa</option>
+        <option value="Guru">Guru</option>
+        <option value="Sarpras">Sarpras</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+      
+      <textarea name="isi" placeholder="Isi Aduan..." required></textarea>
+      
+      <button type="submit">KIRIM ADUAN</button>
+      <p id="msg"></p>
+    </form>
+  </div>
+</div>
+
+<footer>
+  © 2026 SMP Negeri 5 Kuta Selatan | Program dibuat oleh TEM IT FISOKA, bekerja sama dengan AA Computer
+</footer>
+
+<script>
+// ===== Jam Digital WITA =====
+function updateJamWITA() {
+    const now = new Date();
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const wita = new Date(utc + (8 * 3600000));
+
+    let h = wita.getHours();
+    let m = wita.getMinutes();
+    let s = wita.getSeconds();
+
+    h = h < 10 ? '0'+h : h;
+    m = m < 10 ? '0'+m : m;
+    s = s < 10 ? '0'+s : s;
+
+    document.getElementById("jam").textContent = h + ':' + m + ':' + s;
+}
+setInterval(updateJamWITA, 1000);
+updateJamWITA();
+
+// ===== Form Submission =====
+const form = document.getElementById("formAduan");
+const msg = document.getElementById("msg");
+
+// Ganti dengan URL Web App Google Apps Script
+const WEB_APP_URL = "PASTE_URL_WEB_APP_DI_SINI";
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  
+  const formData = new FormData(form);
+  const params = new URLSearchParams(formData);
+  
+  fetch("https://script.google.com/macros/s/AKfycbxEMzOr7d63VJ8IsBFLEOUBIqSNvWp7M_xZqPLZVh9K5mUowTAPtD0tPtqwoEUX1KD1/exec", {
+    method: "POST",
+    body: params
+  })
+  .then(res => res.text())
+  .then(response => {
+    msg.style.color = "green";
+    msg.textContent = "Aduan berhasil dikirim!";
+    form.reset();
+  })
+  .catch(err => {
+    msg.style.color = "red";
+    msg.textContent = "Terjadi kesalahan, silakan coba lagi.";
+  });
+});
+</script>
+
+</body>
+</html>
